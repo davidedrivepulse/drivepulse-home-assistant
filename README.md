@@ -248,6 +248,8 @@ The same examples, in English and Italian: [drivepulse.it/home-assistant_en](htt
 
 ## Install
 
+You need the DrivePulse app with the **Send to Home Assistant** screen: on iPhone, version 3.5.9 or later. On Android it comes with the next update; version 3.5.4, on Google Play today, does not have it.
+
 ### 1. From the Marketplace
 
 On Home Assistant 2026.11 or later:

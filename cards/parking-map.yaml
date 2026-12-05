@@ -1,0 +1,28 @@
+# DrivePulse: where the car was parked, part 2 of 2 (the card).
+#
+# Built only from Home Assistant's own cards (vertical-stack, tile, map):
+# nothing to install. Paste it in: Edit dashboard > Add card > Manual.
+#
+# It needs sensor.my_car_parking_spot from parking-spot.yaml (part 1): the
+# DrivePulse app never sends a position, the spot comes from your phone. The
+# app does not send the route of a trip either, so the map shows where the
+# car stopped, not the way it took.
+type: vertical-stack
+cards:
+  - type: tile
+    entity: sensor.my_car_parking_spot
+    name: Parked
+  # Appears after the first trip with "Car at home at trip end" switched on
+  # in the app (off by default). Delete this tile if you do not use it.
+  - type: tile
+    entity: binary_sensor.my_car_parked_at_home
+    name: At home
+  - type: map
+    # 0: only the last spot, no line between the spots of past trips.
+    hours_to_show: 0
+    default_zoom: 16
+    entities:
+      - entity: sensor.my_car_parking_spot
+        name: Car
+      # Your home on the same map; delete it if you do not want it.
+      - entity: zone.home

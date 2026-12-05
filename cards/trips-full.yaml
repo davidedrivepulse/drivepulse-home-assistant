@@ -1,0 +1,95 @@
+# DrivePulse: the car and its trips, full card.
+#
+# Built only from Home Assistant's own cards: nothing to install.
+# Paste it in: Edit dashboard > Add card > Manual.
+#
+# In this file the car is called "My car". Use your car's name as Home
+# Assistant shows it: a car called Golf has sensor.golf_last_trip.
+# Remove any row your car does not have (for example Fuel level on an
+# electric car, which has Battery level instead).
+type: vertical-stack
+cards:
+  # Now: is the car moving, is the app talking to it, where did it stop.
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: tile
+        entity: binary_sensor.my_car_trip_in_progress
+        name: Driving
+      - type: tile
+        entity: binary_sensor.my_car_adapter_connected
+        name: Adapter
+      # Appears after the first trip with "Car at home at trip end" switched
+      # on in the app (off by default). Delete this tile if you do not use it.
+      - type: tile
+        entity: binary_sensor.my_car_parked_at_home
+        name: At home
+
+  # The last finished trip. The times and the odometer are attributes of
+  # sensor.my_car_last_trip; the other numbers are their own sensors.
+  - type: entities
+    title: Last trip
+    entities:
+      - entity: sensor.my_car_last_trip
+        name: Distance
+      - type: attribute
+        entity: sensor.my_car_last_trip
+        attribute: end
+        name: Ended
+        format: relative
+      - entity: sensor.my_car_last_trip_duration
+        name: Duration
+      - entity: sensor.my_car_last_trip_average_speed
+        name: Average speed
+      - entity: sensor.my_car_last_trip_maximum_speed
+        name: Maximum speed
+      # Electric cars: sensor.my_car_last_trip_average_electric_consumption.
+      - entity: sensor.my_car_last_trip_average_consumption
+        name: Average consumption
+
+  # The car itself.
+  - type: entities
+    title: Car
+    entities:
+      - entity: sensor.my_car_fuel_level
+        name: Fuel level
+      # If your car never gives its odometer, use
+      # sensor.my_car_odometer_estimate here and in the chart below.
+      - entity: sensor.my_car_odometer
+        name: Odometer
+      - entity: sensor.my_car_12_v_battery
+        name: 12 V battery
+      - entity: sensor.my_car_trouble_codes
+        name: Trouble codes
+
+  # History: kilometres per week, worked out by Home Assistant from the
+  # odometer (the difference between the start and the end of each week).
+  - type: statistics-graph
+    title: Kilometres per week
+    entities:
+      - entity: sensor.my_car_odometer
+        name: km
+    stat_types:
+      - change
+    period: week
+    days_to_show: 56
+    chart_type: bar
+
+  # History: the consumption of each trip of the last 7 days. Every step of
+  # the line is one trip; the value stays until the next trip ends.
+  - type: history-graph
+    title: Consumption per trip, last 7 days
+    hours_to_show: 168
+    entities:
+      - entity: sensor.my_car_last_trip_average_consumption
+        name: Consumption
+
+  # History: one line per trip of the last 7 days (its distance), and when
+  # each trip started and ended.
+  - type: logbook
+    title: Trips, last 7 days
+    hours_to_show: 168
+    entities:
+      - sensor.my_car_last_trip
+      - binary_sensor.my_car_trip_in_progress

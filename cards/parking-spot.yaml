@@ -1,0 +1,55 @@
+# DrivePulse: where the car was parked, part 1 of 2 (configuration.yaml).
+#
+# The DrivePulse app never sends a position to Home Assistant. This sensor
+# takes it from your phone instead: when a trip ends, it copies the position
+# of the phone's tracker (Home Assistant Companion app, location turned on)
+# and keeps it until the next trip. Nothing to install besides the Companion
+# app; the position never leaves your Home Assistant.
+#
+# Paste the block in configuration.yaml (if you already have a "template:"
+# key, add the "- triggers:" item under it), then
+# Developer tools > YAML > Template entities to load it. Part 2 is the map
+# card in parking-map.yaml.
+#
+# Replace:
+#   - "My car" with your car's name as the DrivePulse app shows it;
+#   - device_tracker.my_phone with the tracker of the phone of whoever
+#     drives that car (Settings > Devices & services > Entities, search
+#     "device_tracker").
+#
+# Good to know:
+#   - It is the phone's last position known to Home Assistant when the trip
+#     ended, so it is as precise as the Companion app's location updates.
+#   - A trip end that reaches Home Assistant more than 10 minutes late (no
+#     connection when the trip ended: the app sends it later) is skipped:
+#     by then the phone may be somewhere else. The sensor keeps the
+#     previous spot.
+#   - Trips sent again by hand from the app are not trip ends, so they never
+#     move the spot.
+template:
+  - triggers:
+      - trigger: event
+        event_type: drivepulse_trip_end
+        event_data:
+          vehicle: My car
+    conditions:
+      - condition: template
+        value_template: >
+          {% set t = trigger.event.data.trip %}
+          {% set sent = as_timestamp(trigger.event.data.sent_at, none) %}
+          {% set ended = as_timestamp(t.end, none) if t is mapping else none %}
+          {{ sent is number and ended is number
+             and (sent - ended) | abs < 600
+             and state_attr('device_tracker.my_phone', 'latitude') is number
+             and state_attr('device_tracker.my_phone', 'longitude') is number }}
+    sensor:
+      - name: My car parking spot
+        unique_id: drivepulse_my_car_parking_spot
+        icon: mdi:car-brake-parking
+        device_class: timestamp
+        # The state is when the car was parked; the map reads the attributes.
+        state: "{{ trigger.event.data.trip.end }}"
+        attributes:
+          latitude: "{{ state_attr('device_tracker.my_phone', 'latitude') }}"
+          longitude: "{{ state_attr('device_tracker.my_phone', 'longitude') }}"
+          gps_accuracy: "{{ state_attr('device_tracker.my_phone', 'gps_accuracy') }}"

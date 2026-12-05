@@ -1,0 +1,34 @@
+# DrivePulse: last trip, compact card.
+#
+# Built only from Home Assistant's own cards (grid + tile): nothing to install.
+# Paste it in: Edit dashboard > Add card > Manual.
+#
+# In this file the car is called "My car". Use your car's name as Home
+# Assistant shows it: a car called Golf has sensor.golf_last_trip.
+#
+# The DrivePulse app does not send an eco score to Home Assistant, so there is
+# no eco score here.
+type: grid
+title: Last trip
+columns: 2
+square: false
+cards:
+  # Distance of the last finished trip.
+  - type: tile
+    entity: sensor.my_car_last_trip
+    name: Distance
+    icon: mdi:map-marker-distance
+  - type: tile
+    entity: sensor.my_car_last_trip_duration
+    name: Duration
+  # Fuel cars: litres per 100 km. Electric cars: replace it with
+  # sensor.my_car_last_trip_average_electric_consumption (kWh per 100 km).
+  # The sensor appears with the first trip that has a consumption: until
+  # then the tile says the entity is not available.
+  - type: tile
+    entity: sensor.my_car_last_trip_average_consumption
+    name: Consumption
+    icon: mdi:gas-station
+  - type: tile
+    entity: sensor.my_car_last_trip_average_speed
+    name: Average speed

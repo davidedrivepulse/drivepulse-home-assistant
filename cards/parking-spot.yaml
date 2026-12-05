@@ -18,8 +18,15 @@
 #     "device_tracker").
 #
 # Good to know:
-#   - It is the phone's last position known to Home Assistant when the trip
-#     ended, so it is as precise as the Companion app's location updates.
+#   - The spot is where the phone is when the trip end (the
+#     drivepulse_trip_end event) reaches Home Assistant, not where it was
+#     when the car stopped. The app ends a trip a little after the car
+#     stops, sometimes a few minutes after. If you get out and walk away
+#     at once, the spot can be where you had walked to, not where the car
+#     is. If you stay by the car until the trip ends in the app, the spot
+#     is right.
+#   - It is the phone's last position known to Home Assistant at that
+#     moment, so it is as precise as the Companion app's location updates.
 #   - A trip end that reaches Home Assistant more than 10 minutes late (no
 #     connection when the trip ended: the app sends it later) is skipped:
 #     by then the phone may be somewhere else. The sensor keeps the

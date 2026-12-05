@@ -30,38 +30,52 @@ cards:
   # sensor.my_car_last_trip; the other numbers are their own sensors.
   - type: entities
     title: Last trip
+    # Every row has its own icon: without one, Home Assistant picks a
+    # generic icon from the kind of value. Change or delete them as you like.
     entities:
       - entity: sensor.my_car_last_trip
         name: Distance
+        icon: mdi:map-marker-distance
       - type: attribute
         entity: sensor.my_car_last_trip
         attribute: end
         name: Ended
+        icon: mdi:flag-checkered
         format: relative
       - entity: sensor.my_car_last_trip_duration
         name: Duration
+        icon: mdi:timer-outline
       - entity: sensor.my_car_last_trip_average_speed
         name: Average speed
+        icon: mdi:speedometer-medium
       - entity: sensor.my_car_last_trip_maximum_speed
         name: Maximum speed
-      # Electric cars: sensor.my_car_last_trip_average_electric_consumption.
+        icon: mdi:speedometer
+      # Electric cars: sensor.my_car_last_trip_average_electric_consumption,
+      # with icon mdi:lightning-bolt.
       - entity: sensor.my_car_last_trip_average_consumption
         name: Average consumption
+        icon: mdi:fuel
 
   # The car itself.
   - type: entities
     title: Car
     entities:
+      # Electric cars: Battery level, with icon mdi:battery-charging.
       - entity: sensor.my_car_fuel_level
         name: Fuel level
+        icon: mdi:gas-station
       # If your car never gives its odometer, use
       # sensor.my_car_odometer_estimate here and in the chart below.
       - entity: sensor.my_car_odometer
         name: Odometer
+        icon: mdi:counter
       - entity: sensor.my_car_12_v_battery
         name: 12 V battery
+        icon: mdi:car-battery
       - entity: sensor.my_car_trouble_codes
         name: Trouble codes
+        icon: mdi:car-wrench
 
   # History: kilometres per week, worked out by Home Assistant from the
   # odometer (the difference between the start and the end of each week).

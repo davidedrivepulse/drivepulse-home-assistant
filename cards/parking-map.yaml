@@ -4,7 +4,10 @@
 # nothing to install. Paste it in: Edit dashboard > Add card > Manual.
 #
 # It needs sensor.my_car_parking_spot from parking-spot.yaml (part 1): the
-# DrivePulse app never sends a position, the spot comes from your phone. The
+# DrivePulse app never sends a position, the spot comes from your phone,
+# where it is when the trip end reaches Home Assistant: if you walk away
+# from the car before the trip ends in the app, the spot moves with you
+# (more in parking-spot.yaml). The
 # app does not send the route of a trip either, so the map shows where the
 # car stopped, not the way it took.
 type: vertical-stack

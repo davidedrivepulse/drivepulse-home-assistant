@@ -258,11 +258,9 @@ Three ready cards for your trips are in the [`cards`](cards) folder. They use on
 
 The pictures below come from a test Home Assistant with made-up trips.
 
-| Compact | Full | Parking map |
-|---|---|---|
-| ![Last trip, compact card](docs/cards/last-trip-compact.png) | ![Trips, full card](docs/cards/trips-full.png) | ![Parking map card](docs/cards/parking-map.png) |
-
-The map in the picture has no background because the test Home Assistant shows none; your map shows the streets as your other Home Assistant maps do.
+| Compact | Full |
+|---|---|
+| ![Last trip, compact card](docs/cards/last-trip-compact.png) | ![Trips, full card](docs/cards/trips-full.png) |
 
 ### Add a card
 
@@ -284,11 +282,11 @@ The DrivePulse app never sends a position to Home Assistant. The parking map tak
 3. **Developer tools > YAML > Template entities** to load it. A new sensor, **My car parking spot**, appears; it gets a position at the end of the next trip.
 4. Add [`parking-map.yaml`](cards/parking-map.yaml) as a card, as above.
 
-It is the phone's last position known to Home Assistant when the trip ended, so it is as precise as the Companion app's location updates. A trip end that reaches Home Assistant more than 10 minutes late (no connection when the trip ended, the app sends it later) does not move the spot, because by then the phone may be somewhere else.
+The spot is where your phone is when the trip end reaches Home Assistant, not where it was when the car stopped. The app ends a trip a little after the car stops, sometimes a few minutes after. If you get out and walk away at once, the spot can be where you had walked to, not where the car is. If you stay by the car until the trip ends in the app, the spot is right. It is the phone's last position known to Home Assistant at that moment, so it is as precise as the Companion app's location updates. A trip end that reaches Home Assistant more than 10 minutes late (no connection when the trip ended, the app sends it later) does not move the spot, because by then the phone may be somewhere else.
 
 ## Install
 
-You need the DrivePulse app with the **Send to Home Assistant** screen: on iPhone, version 3.5.9 or later. On Android it comes with the next update; version 3.5.4, on Google Play today, does not have it.
+You need the DrivePulse app with the **Send to Home Assistant** screen: on iPhone, version 3.5.9 or later. On Android, version 3.6.6, on Google Play today, has it.
 
 ### 1. From the Marketplace
 

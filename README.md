@@ -4,6 +4,12 @@ Sensors and trip events from your car, sent by the DrivePulse app, with **no YAM
 
 [![Open your Home Assistant instance and show this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=davidedrivepulse&repository=drivepulse-home-assistant&category=integration)
 
+| Last trip, compact card | Trips, full card |
+|---|---|
+| [![Last trip, compact card](docs/cards/last-trip-compact.png)](cards) | [![Trips, full card](docs/cards/trips-full.png)](cards) |
+
+Ready dashboard cards, nothing else to install: the YAML is in the [`cards`](cards) folder, how to add one is in [Dashboard cards](#dashboard-cards). Pictures from a test Home Assistant with made-up trips.
+
 DrivePulse reads your car through an OBD2 adapter. This integration gives the app a private address (a webhook) in your Home Assistant, and turns what the app sends into a device per vehicle with its sensors. The app sends data only to your Home Assistant, and only if you turn sending on: no account and no server of ours in the middle.
 
 > This integration replaces the YAML block the app's help page used to show. If you pasted that block into `configuration.yaml`, remove it before adding the integration, or you will have the same sensors twice.

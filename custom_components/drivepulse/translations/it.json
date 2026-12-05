@@ -215,6 +215,11 @@
       "dpf_regenerating": {
         "name": "Rigenerazione DPF in corso"
       }
+    },
+    "device_tracker": {
+      "parking": {
+        "name": "Parcheggio"
+      }
     }
   }
 }

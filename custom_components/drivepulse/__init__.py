@@ -16,7 +16,7 @@ from homeassistant.helpers import device_registry as dr
 from .const import CONF_LOCAL_ONLY, DEFAULT_LOCAL_ONLY, DOMAIN
 from .hub import DrivePulseHub
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.DEVICE_TRACKER]
 
 type DrivePulseConfigEntry = ConfigEntry[DrivePulseHub]
 

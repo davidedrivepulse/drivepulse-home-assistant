@@ -215,6 +215,11 @@
       "dpf_regenerating": {
         "name": "Probíhá regenerace DPF"
       }
+    },
+    "device_tracker": {
+      "parking": {
+        "name": "Parkování"
+      }
     }
   }
 }

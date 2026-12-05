@@ -215,6 +215,11 @@
       "dpf_regenerating": {
         "name": "Régénération du FAP en cours"
       }
+    },
+    "device_tracker": {
+      "parking": {
+        "name": "Stationnement"
+      }
     }
   }
 }

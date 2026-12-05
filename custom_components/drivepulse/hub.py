@@ -166,6 +166,10 @@ TRIP_OPTIONAL_KEYS: dict[str, str] = {
 }
 # Read by Parked at home (_at_home), never kept in the last trip summary.
 TRIP_AT_HOME = "ended_at_home"
+# Read by the Parking tracker (_parking), only from trip_end, never kept in the
+# last trip summary or forwarded on the bus. App 3.6.8 and later, with its
+# switch on (off by default): the spot where the car stopped, nothing else.
+TRIP_PARKING = "parking"
 
 
 def _number(value: Any) -> float | int | None:
@@ -192,6 +196,22 @@ def _plain(value: Any) -> bool:
 def _trip_summary(trip: dict[str, Any]) -> dict[str, Any]:
     """The trip fields kept and forwarded: no id, no route, nothing unknown."""
     return {key: trip[key] for key in TRIP_FIELDS if key in trip and _plain(trip[key])}
+
+
+def _parking_spot(value: Any) -> dict[str, Any] | None:
+    """A parking spot as the app sends it, checked; None if anything is off."""
+    if not isinstance(value, dict):
+        return None
+    lat = _number(value.get("lat"))
+    lon = _number(value.get("lon"))
+    at = value.get("at")
+    if lat is None or lon is None or not isinstance(at, str):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    if dt_util.parse_datetime(at) is None:
+        return None
+    return {"lat": float(lat), "lon": float(lon), "at": at}
 
 
 def _trip_keys(trip: dict[str, Any] | None) -> set[str]:
@@ -279,6 +299,12 @@ class Vehicle:
     # back: the entity exists from then on.
     at_home: bool | None = None
     at_home_known: bool = False
+    # Where the last trip_end said the car is parked: latitude, longitude and
+    # the time (ISO 8601), or None (switch off in the app, no end point).
+    # parking_known turns True with the first spot and never back: the
+    # tracker exists from then on.
+    parking: dict[str, Any] | None = None
+    parking_known: bool = False
     # The schema of the message that gave the odometer value held now. Up to
     # schema 1 (app 3.6.2) odometer_km could be the app's estimate; from
     # schema 2 it is only what the car read. A value held from schema 1 is
@@ -303,6 +329,8 @@ class Vehicle:
             "last_trip": self.last_trip,
             "at_home": self.at_home,
             "at_home_known": self.at_home_known,
+            "parking": self.parking,
+            "parking_known": self.parking_known,
             "odometer_schema": self.odometer_schema,
         }
 
@@ -327,6 +355,8 @@ class Vehicle:
                 data["at_home"] if isinstance(data.get("at_home"), bool) else None
             ),
             at_home_known=bool(data.get("at_home_known", False)),
+            parking=_parking_spot(data.get("parking")),
+            parking_known=bool(data.get("parking_known", False)),
             odometer_schema=schema,
         )
 
@@ -373,6 +403,7 @@ class DrivePulseHub:
         self._new_key_listeners: list[Callable[[Vehicle, str], None]] = []
         self._new_custom_listeners: list[Callable[[Vehicle, str], None]] = []
         self._at_home_listeners: list[Callable[[Vehicle], None]] = []
+        self._parking_listeners: list[Callable[[Vehicle], None]] = []
 
     async def async_load(self) -> None:
         data = await self._store.async_load()
@@ -440,6 +471,10 @@ class DrivePulseHub:
     @callback
     def listen_at_home_known(self, listener: Callable[[Vehicle], None]) -> None:
         self._at_home_listeners.append(listener)
+
+    @callback
+    def listen_parking_known(self, listener: Callable[[Vehicle], None]) -> None:
+        self._parking_listeners.append(listener)
 
     # -- the webhook --------------------------------------------------------
 
@@ -636,6 +671,7 @@ class DrivePulseHub:
             if isinstance(trip, dict):
                 self._set_last_trip(vehicle, _trip_summary(trip))
                 self._at_home(vehicle, trip)
+                self._parking(vehicle, trip)
         if event in (MSG_TRIP_START, MSG_TRIP_END):
             self._fire_trip_event(vehicle, event, payload)
 
@@ -668,6 +704,27 @@ class DrivePulseHub:
         if not vehicle.at_home_known:
             vehicle.at_home_known = True
             for listener in self._at_home_listeners:
+                listener(vehicle)
+
+    @callback
+    def _parking(self, vehicle: Vehicle, trip: dict[str, Any]) -> None:
+        """Where the car is parked, from a trip_end only.
+
+        The app sends trip.parking with trip_end alone, and only with its
+        switch on; never with trip_resend or trip_recovered, where an older
+        spot would move the car back on the map. A spot sets it, and the
+        first one creates the tracker. None (switch off, no end point) or a
+        spot that does not check out makes it unknown: the switch turned off
+        in the app takes the car off the map at the next trip. No key at all
+        (an app before 3.6.8) leaves it as it was.
+        """
+        if TRIP_PARKING not in trip:
+            return
+        spot = _parking_spot(trip[TRIP_PARKING])
+        vehicle.parking = spot
+        if spot is not None and not vehicle.parking_known:
+            vehicle.parking_known = True
+            for listener in self._parking_listeners:
                 listener(vehicle)
 
     @callback

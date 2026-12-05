@@ -16,6 +16,7 @@ from custom_components.drivepulse.hub import (
     NUMERIC_KEYS,
     TRIP_AT_HOME,
     TRIP_FIELDS,
+    TRIP_PARKING,
 )
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -127,12 +128,20 @@ def test_every_key_the_integration_reads_is_in_the_schema() -> None:
     for key in [*NUMERIC_KEYS, *EVENT_FIELDS]:
         assert key in top, key
         assert key in SCHEMA["required"], key
-    assert set(top["trip"]["properties"]) == set(TRIP_FIELDS) | {"id", TRIP_AT_HOME}
+    assert set(top["trip"]["properties"]) == set(TRIP_FIELDS) | {
+        "id",
+        TRIP_AT_HOME,
+        TRIP_PARKING,
+    }
 
 
 def test_no_position_no_address_no_vin() -> None:
+    # One exception (app 3.6.8, switch off by default): trip.parking, the spot
+    # where the car stopped. It is skipped here and checked on its own below.
+    parking = SCHEMA["properties"]["trip"]["properties"][TRIP_PARKING]
+
     def keys(node: object) -> set[str]:
-        if not isinstance(node, dict):
+        if not isinstance(node, dict) or node is parking:
             return set()
         found = set(node.get("properties", {}))
         for value in node.values():
@@ -144,6 +153,24 @@ def test_no_position_no_address_no_vin() -> None:
     found = keys(SCHEMA)
     assert found, "no keys found: the walk is broken"
     assert not [k for k in found if words & set(k.lower().split("_"))]
+
+
+def test_parking_is_the_spot_and_nothing_else() -> None:
+    parking = SCHEMA["properties"]["trip"]["properties"][TRIP_PARKING]
+    assert set(parking["properties"]) == {"lat", "lon", "at"}
+    assert parking["additionalProperties"] is False
+    assert parking["type"] == ["object", "null"]
+    # Only with trip_end: in the app's messages, the one with the switch on.
+    with_spot = [
+        name
+        for name, message in APP_MESSAGES.items()
+        if (message.get("trip") or {}).get(TRIP_PARKING) is not None
+    ]
+    assert with_spot == ["trip_end con parcheggio"]
+    assert APP_MESSAGES[with_spot[0]]["event"] == "trip_end"
+    for name, message in APP_MESSAGES.items():
+        if message.get("event") in ("trip_resend", "trip_recovered"):
+            assert message["trip"][TRIP_PARKING] is None, name
 
 
 def test_the_schema_has_exactly_the_keys_the_app_sends() -> None:

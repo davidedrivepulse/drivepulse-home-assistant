@@ -215,6 +215,11 @@
       "dpf_regenerating": {
         "name": "DPF regenerating"
       }
+    },
+    "device_tracker": {
+      "parking": {
+        "name": "Parking"
+      }
     }
   }
 }

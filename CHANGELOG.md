@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New tracker **Parking**: where the car stopped at the end of the last trip, on the Home Assistant map. DrivePulse 3.6.8 or later sends `trip.parking` (latitude, longitude, time) with `trip_end` only, and only with the switch **Parking location** on in the app (off by default). The tracker appears with the first spot and survives a restart; a trip end without a spot makes it unknown. A trip sent again or recovered never moves it. The spot is not in the trip events nor in **Last trip**.
+- Message format: `trip.parking` added to [schema/drivepulse-schema-2.json](schema/drivepulse-schema-2.json) (null or missing from older apps).
+
 ## 0.3.0
 
 - New sensor **Odometer (estimate)**: the DrivePulse app's own estimate of the odometer, the km you typed in the app (or the car gave once) plus the trips since. It appears with the first message from DrivePulse 3.6.3 or later that has a number.

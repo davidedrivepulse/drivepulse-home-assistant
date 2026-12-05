@@ -158,7 +158,7 @@
       }
     },
     "trip": {
-      "description": "The trip summary, only with trip_end, trip_resend and trip_recovered. No start or end place, no route: about places there is only the yes or no of ended_at_home. A newer app can add keys.",
+      "description": "The trip summary, only with trip_end, trip_resend and trip_recovered. No start or end place, no route: about places there is only the yes or no of ended_at_home, and parking (only with trip_end, only with its switch on in the app). A newer app can add keys.",
       "type": "object",
       "properties": {
         "id": { "description": "The trip's number in the app.", "type": ["integer", "null"] },
@@ -172,7 +172,8 @@
         "avg_consumption_kwh_100km": { "description": "Average consumption, kWh/100 km, one decimal. Only on an electric car.", "type": ["number", "null"] },
         "odometer_km": { "description": "Odometer at the end of the trip, km, one decimal: the car's reading or the app's estimate, as odometer_source says.", "type": ["number", "null"] },
         "odometer_source": { "description": "Where odometer_km comes from: cluster (start and end read from the car), cluster_end (the end read from the car, the start worked out), app (the app's estimate). null when there is no odometer_km, or for old trips saved before the app recorded the source.", "enum": ["cluster", "cluster_end", "app", null] },
-        "ended_at_home": { "description": "Did the trip end inside a Home place saved for this car in the app? A yes or no worked out on the phone, never a position, place name or address. null when the switch in the app is off (the default), when this car has no Home place (one saved on another car does not count), or when GPS was lost before the car stopped. Always null with trip_resend. Missing from apps before 3.6.2.", "type": ["boolean", "null"] }
+        "ended_at_home": { "description": "Did the trip end inside a Home place saved for this car in the app? A yes or no worked out on the phone, never a position, place name or address. null when the switch in the app is off (the default), when this car has no Home place (one saved on another car does not count), or when GPS was lost before the car stopped. Always null with trip_resend. Missing from apps before 3.6.2.", "type": ["boolean", "null"] },
+        "parking": { "description": "Where the car stopped at the end of this trip: latitude and longitude (5 decimals) and the end time, UTC. Sent only with trip_end and only with the switch Parking location on in the app (off by default); null otherwise, and always null with trip_resend and trip_recovered. Never the route, never a position while driving. Missing from apps before 3.6.8.", "type": ["object", "null"], "required": ["lat", "lon", "at"], "additionalProperties": false, "properties": { "lat": { "type": "number", "minimum": -90, "maximum": 90 }, "lon": { "type": "number", "minimum": -180, "maximum": 180 }, "at": { "type": "string", "format": "date-time" } } }
       },
       "required": ["id", "start", "end", "distance_km", "duration_min", "avg_speed_kmh", "max_speed_kmh", "odometer_km", "odometer_source"],
       "oneOf": [

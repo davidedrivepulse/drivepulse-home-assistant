@@ -215,6 +215,11 @@
       "dpf_regenerating": {
         "name": "DPF-regenerálás folyamatban"
       }
+    },
+    "device_tracker": {
+      "parking": {
+        "name": "Parkolás"
+      }
     }
   }
 }

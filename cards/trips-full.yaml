@@ -85,11 +85,11 @@ cards:
       - entity: sensor.my_car_last_trip_average_consumption
         name: Consumption
 
-  # History: one line per trip of the last 7 days (its distance), and when
-  # each trip started and ended.
-  - type: logbook
+  # History: when the car was driving in the last 7 days, one bar per trip.
+  # Hover or tap a bar for its start and end.
+  - type: history-graph
     title: Trips, last 7 days
     hours_to_show: 168
     entities:
-      - sensor.my_car_last_trip
-      - binary_sensor.my_car_trip_in_progress
+      - entity: binary_sensor.my_car_trip_in_progress
+        name: Driving

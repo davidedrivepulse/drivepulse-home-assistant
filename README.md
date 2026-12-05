@@ -246,6 +246,46 @@ cards:
 
 The same examples, in English and Italian: [drivepulse.it/home-assistant_en](https://drivepulse.it/home-assistant_en).
 
+## Dashboard cards
+
+Three ready cards for your trips are in the [`cards`](cards) folder. They use only cards that come with Home Assistant, so there is nothing else to install. Every file has comments that say what each part shows and what to change.
+
+| File | What it shows |
+|---|---|
+| [`last-trip-compact.yaml`](cards/last-trip-compact.yaml) | The last trip in four tiles: distance, duration, consumption, average speed |
+| [`trips-full.yaml`](cards/trips-full.yaml) | Driving / adapter / at home, the last trip, the car, kilometres per week, consumption per trip and the trips of the last 7 days |
+| [`parking-spot.yaml`](cards/parking-spot.yaml) + [`parking-map.yaml`](cards/parking-map.yaml) | Where the car was parked at the end of the last trip, on a map, taken from your phone |
+
+The pictures below come from a test Home Assistant with made-up trips.
+
+| Compact | Full | Parking map |
+|---|---|---|
+| ![Last trip, compact card](docs/cards/last-trip-compact.png) | ![Trips, full card](docs/cards/trips-full.png) | ![Parking map card](docs/cards/parking-map.png) |
+
+The map in the picture has no background because the test Home Assistant shows none; your map shows the streets as your other Home Assistant maps do.
+
+### Add a card
+
+1. Open the file you want in the `cards` folder and copy everything in it.
+2. In Home Assistant open your dashboard, then **⋮ > Edit dashboard > Add card**, scroll to the bottom and pick **Manual**.
+3. Paste, then replace `my_car` with your car's name as Home Assistant shows it: a car called Golf has `sensor.golf_last_trip`. To check, open **Settings > Devices & services > DrivePulse** and click your car.
+4. **Save**.
+
+Before your first trip some tiles say the entity is not available: the last trip sensors appear with the first trip, and the consumption sensor with the first trip that has a consumption. On an electric car use `sensor.my_car_last_trip_average_electric_consumption` (kWh per 100 km) where the cards say consumption, and Battery level instead of Fuel level. If your car never gives its odometer, use `sensor.my_car_odometer_estimate` for the kilometres per week.
+
+The app does not send an eco score or the route of a trip to Home Assistant, so the cards do not show them.
+
+### Parking map
+
+The DrivePulse app never sends a position to Home Assistant. The parking map takes it from your phone: when a trip ends, a sensor copies the position of your phone's tracker and keeps it until the next trip. It needs the [Home Assistant Companion app](https://companion.home-assistant.io/) on the phone of whoever drives the car, with location turned on.
+
+1. Paste the whole of [`parking-spot.yaml`](cards/parking-spot.yaml) in your `configuration.yaml`. If it already has a `template:` line, paste only the lines below `template:` under yours.
+2. Replace `My car` with your car's name as the app shows it, and `device_tracker.my_phone` with your phone's tracker (**Settings > Devices & services > Entities**, search `device_tracker`).
+3. **Developer tools > YAML > Template entities** to load it. A new sensor, **My car parking spot**, appears; it gets a position at the end of the next trip.
+4. Add [`parking-map.yaml`](cards/parking-map.yaml) as a card, as above.
+
+It is the phone's last position known to Home Assistant when the trip ended, so it is as precise as the Companion app's location updates. A trip end that reaches Home Assistant more than 10 minutes late (no connection when the trip ended, the app sends it later) does not move the spot, because by then the phone may be somewhere else.
+
 ## Install
 
 You need the DrivePulse app with the **Send to Home Assistant** screen: on iPhone, version 3.5.9 or later. On Android it comes with the next update; version 3.5.4, on Google Play today, does not have it.

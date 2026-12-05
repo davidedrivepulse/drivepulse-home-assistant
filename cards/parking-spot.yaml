@@ -7,7 +7,7 @@
 # app; the position never leaves your Home Assistant.
 #
 # Paste the block in configuration.yaml (if you already have a "template:"
-# key, add the "- triggers:" item under it), then
+# key, add the "- trigger:" item under it), then
 # Developer tools > YAML > Template entities to load it. Part 2 is the map
 # card in parking-map.yaml.
 #
@@ -27,12 +27,12 @@
 #   - Trips sent again by hand from the app are not trip ends, so they never
 #     move the spot.
 template:
-  - triggers:
+  - trigger:
       - trigger: event
         event_type: drivepulse_trip_end
         event_data:
           vehicle: My car
-    conditions:
+    condition:
       - condition: template
         value_template: >
           {% set t = trigger.event.data.trip %}

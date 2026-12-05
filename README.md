@@ -286,7 +286,7 @@ The spot is where your phone is when the trip end reaches Home Assistant, not wh
 
 ## Install
 
-You need the DrivePulse app with the **Send to Home Assistant** screen: on iPhone, version 3.5.9 or later. On Android, version 3.6.6, on Google Play today, has it.
+You need the DrivePulse app with the **Send to Home Assistant** screen: on iPhone, version 3.5.9 or later. On Android, version 3.6.6 or later.
 
 ### 1. From the Marketplace
 
